@@ -1,6 +1,7 @@
 from passlib.context import CryptContext
 
-from jose import jwt
+from jose import jwt, JWTError
+from fastapi import HTTPException
 from datetime import datetime
 from datetime import timedelta
 import os
@@ -51,3 +52,20 @@ def verify_password(
         plain_password,
         hashed_password
     )
+
+def decode_access_token(token: str):
+
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        return payload
+
+    except JWTError:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        )

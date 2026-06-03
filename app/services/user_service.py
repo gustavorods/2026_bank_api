@@ -1,6 +1,9 @@
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.security.security import hash_password
+from app.services.account_service import (
+    AccountService
+)
 
 class UserService:
 
@@ -25,7 +28,14 @@ class UserService:
             )
         )
 
-        return UserRepository.create(
+        created_user = UserRepository.create(
             db,
-            user    
+            user
         )
+
+        AccountService.create_account(
+            db,
+            created_user.id
+        )
+
+        return created_user
